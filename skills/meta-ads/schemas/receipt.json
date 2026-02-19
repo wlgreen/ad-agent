@@ -1,0 +1,312 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openclaw.ai/schemas/meta-ads/receipt.json",
+  "title": "Meta Ads Operation Receipt",
+  "description": "Execution receipt for a Meta Ads operation. Provides complete audit trail of what was executed, when, and the results.",
+  "type": "object",
+  "required": ["receipt_id", "plan_id", "idempotency_key", "status", "executed_at", "results", "errors", "meta_request_ids", "created_ids"],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "description": "Unique receipt identifier",
+      "pattern": "^receipt_[a-zA-Z0-9_-]+$"
+    },
+    "plan_id": {
+      "type": "string",
+      "description": "Reference to the change plan that was executed"
+    },
+    "brief_id": {
+      "type": "string",
+      "description": "Reference to originating brief"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant/organization identifier"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Idempotency key from the change plan"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "partial", "failed", "idempotency_hit", "cancelled", "timeout"],
+      "description": "Overall execution status"
+    },
+    "executed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Execution start timestamp"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Execution completion timestamp"
+    },
+    "execution_duration_seconds": {
+      "type": "number",
+      "description": "Total execution time"
+    },
+    "idempotency_hit": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this was a cached (idempotent) response"
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this was a dry run"
+    },
+    "results": {
+      "type": "array",
+      "description": "Individual operation results",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation_index": {
+            "type": "integer",
+            "description": "Index in the change plan's changes array"
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": ["campaign", "adset", "ad", "creative", "account"]
+          },
+          "action": {
+            "type": "string",
+            "enum": ["create", "update", "pause", "enable", "delete", "duplicate"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["success", "skipped", "failed", "warning"]
+          },
+          "entity_id": {
+            "type": "string",
+            "description": "ID of affected entity"
+          },
+          "entity_name": {
+            "type": "string"
+          },
+          "meta_response": {
+            "type": "object",
+            "description": "Raw response from Meta API"
+          },
+          "request_params": {
+            "type": "object",
+            "description": "Parameters sent to Meta API"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable result message"
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "description": "List of errors encountered",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation_index": {
+            "type": "integer"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Meta API error code"
+          },
+          "error_message": {
+            "type": "string"
+          },
+          "error_subcode": {
+            "type": "integer"
+          },
+          "fbtrace_id": {
+            "type": "string",
+            "description": "Meta trace ID for support"
+          },
+          "is_retryable": {
+            "type": "boolean",
+            "description": "Whether this error can be retried"
+          },
+          "retry_count": {
+            "type": "integer",
+            "description": "Number of retry attempts"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "meta_request_ids": {
+      "type": "array",
+      "description": "All Meta API request IDs",
+      "items": {
+        "type": "string"
+      }
+    },
+    "created_ids": {
+      "type": "object",
+      "description": "Map of created entity IDs by type",
+      "properties": {
+        "campaign": {
+          "type": "string"
+        },
+        "adset": {
+          "type": "string"
+        },
+        "ad": {
+          "type": "string"
+        },
+        "creative": {
+          "type": "string"
+        }
+      }
+    },
+    "updated_ids": {
+      "type": "object",
+      "description": "Map of updated entity IDs by type",
+      "properties": {
+        "campaign": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "adset": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ad": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "creative": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "paused_ids": {
+      "type": "object",
+      "description": "Map of paused entity IDs by type",
+      "properties": {
+        "campaign": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "adset": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ad": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diff_summary": {
+      "type": "object",
+      "description": "Summary of changes made",
+      "properties": {
+        "total_changes": {
+          "type": "integer"
+        },
+        "successful": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "budget_impact_actual_usd": {
+          "type": "number",
+          "description": "Actual budget impact (if measurable at execution time)"
+        }
+      }
+    },
+    "rollback_available": {
+      "type": "boolean",
+      "description": "Whether rollback is available for this execution"
+    },
+    "rollback_plan_id": {
+      "type": "string",
+      "description": "ID of rollback plan if generated"
+    },
+    "metrics_snapshot_before": {
+      "type": "object",
+      "description": "Performance metrics before execution"
+    },
+    "metrics_snapshot_after": {
+      "type": "object",
+      "description": "Performance metrics after execution (if immediately available)"
+    },
+    "approval_record_id": {
+      "type": "string",
+      "description": "Reference to approval record"
+    },
+    "executed_by": {
+      "type": "string",
+      "description": "Agent or user that executed the plan"
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "Paths to related artifacts",
+      "properties": {
+        "change_plan_path": {
+          "type": "string"
+        },
+        "approval_record_path": {
+          "type": "string"
+        },
+        "log_path": {
+          "type": "string"
+        },
+        "meta_api_responses_path": {
+          "type": "string"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "client_version": {
+          "type": "string"
+        },
+        "api_version": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["production", "staging", "development"]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

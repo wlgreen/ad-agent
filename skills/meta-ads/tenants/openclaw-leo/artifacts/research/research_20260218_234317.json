@@ -1,0 +1,99 @@
+{
+  "query": "electronics",
+  "timestamp": "2026-02-18T23:43:17.604613",
+  "competitors": [
+    {
+      "name": "TechBrand Pro",
+      "angle": "Premium Quality",
+      "headline_pattern": "The Ultimate {product} Experience",
+      "visual_style": "Clean product shots with lifestyle context",
+      "strengths": [
+        "Strong brand recognition",
+        "Quality-focused messaging"
+      ]
+    },
+    {
+      "name": "BudgetTech",
+      "angle": "Value for Money",
+      "headline_pattern": "Save {percent}% on {product}",
+      "visual_style": "Price comparison graphics",
+      "strengths": [
+        "Clear value proposition",
+        "Urgency tactics"
+      ]
+    }
+  ],
+  "messaging_angles": [
+    {
+      "id": "angle_1",
+      "name": "7-day battery Focus",
+      "hook_template": "Discover the 7-day battery difference",
+      "emotional_trigger": "Aspiration",
+      "best_for": "Cold audience"
+    },
+    {
+      "id": "angle_2",
+      "name": "Heart rate monitor Focus",
+      "hook_template": "Discover the Heart rate monitor difference",
+      "emotional_trigger": "Trust",
+      "best_for": "Retargeting"
+    },
+    {
+      "id": "comp_angle_TechBrand Pro",
+      "name": "Counter-Premium Quality",
+      "hook_template": "Why pay more for electronics?",
+      "emotional_trigger": "Value",
+      "best_for": "Price-conscious buyers"
+    },
+    {
+      "id": "comp_angle_BudgetTech",
+      "name": "Counter-Value for Money",
+      "hook_template": "Why pay more for electronics?",
+      "emotional_trigger": "Value",
+      "best_for": "Price-conscious buyers"
+    }
+  ],
+  "market_insights": {
+    "category": "electronics",
+    "price_positioning": "Mid-market",
+    "seasonality": {
+      "peak_months": [
+        11,
+        12,
+        1
+      ],
+      "low_months": [
+        2,
+        3
+      ],
+      "events": [
+        "Black Friday",
+        "Holiday",
+        "Back to School"
+      ]
+    },
+    "audience_insights": {
+      "primary_demographic": "25-45, urban, middle-income",
+      "purchase_motivators": [
+        "Quality",
+        "Convenience",
+        "Value"
+      ],
+      "objections": [
+        "Price",
+        "Trust",
+        "Need validation"
+      ]
+    },
+    "competitive_landscape": {
+      "market_maturity": "Mature",
+      "barrier_to_entry": "Medium",
+      "differentiation_opportunity": "7-day battery"
+    }
+  },
+  "risks": [
+    "Ensure all claims are substantiated",
+    "Check image text ratio < 20%"
+  ],
+  "sources": []
+}

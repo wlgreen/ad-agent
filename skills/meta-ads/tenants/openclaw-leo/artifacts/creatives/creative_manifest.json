@@ -1,0 +1,27 @@
+{
+  "brief_id": "brief_001",
+  "generated_at": "2026-02-18T23:43:17.606747",
+  "product": "Smart Watch Pro",
+  "total_creatives": 2,
+  "total_images": 0,
+  "creatives": [
+    {
+      "angle_id": "angle_1",
+      "angle_name": "Angle_1",
+      "headline": "Smart Watch Pro - Shop Now!",
+      "primary_text": "Discover 7-day battery",
+      "description": "Starting at $199.99",
+      "call_to_action": "Learn More",
+      "image_paths": []
+    },
+    {
+      "angle_id": "angle_2",
+      "angle_name": "Angle_2",
+      "headline": "Smart Watch Pro - Shop Now!",
+      "primary_text": "Discover Heart rate monitor",
+      "description": "Starting at $199.99",
+      "call_to_action": "Learn More",
+      "image_paths": []
+    }
+  ]
+}

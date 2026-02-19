@@ -1,0 +1,115 @@
+# strategies/meta_ads_strategy.yaml
+skill_id: meta_ads_strategy
+version: 2.3.1
+last_updated: 2026-02-18T08:00:00Z
+confidence: 7.2  # 0-10, 每日复盘自动更新
+
+strategies:
+  - id: account_structure_v1
+    name: "Algorithm-friendly account structure"
+    tier: CORE  # CORE | EXPERIMENTAL | DEPRECATED
+    trigger: "new_account OR account_reset"
+    
+    config:
+      campaign_objective: PURCHASE
+      initial_bidding: LOWEST_COST
+      adsets_per_campaign: 4
+      ads_per_adset: 4
+      
+    audience_split:
+      lookalike_1: 0.40
+      interest_stacking: 0.35
+      broad_no_targeting: 0.25
+    
+    guardrails:
+      - "learning_period_conversions: 50"
+      - "max_daily_adjustments: 2"
+      - "min_impressions_3d: 1000"
+    
+    validation:
+      expected_outcomes:
+        - metric: roas
+          threshold: "> 1.0"
+          window_days: 7
+      failure_action: ESCALATE_TO_HUMAN
+
+  - id: emergency_stop_v1
+    name: "Hard stop loss"
+    tier: CORE
+    priority: 999  # 越高越优先执行
+    
+    rules:
+      - condition: "roas < 0.5 AND spend > $100"
+        action: PAUSE_CAMPAIGN
+        cooldown_hours: 24
+        
+      - condition: "frequency > 3.0 AND ctr_change_7d < -0.30"
+        action: PAUSE_AD
+        reason: "creative_fatigue"
+
+  - id: cbo_rebalance_v1
+    name: "CBO budget rebalancing"
+    tier: CORE
+    trigger: "daily_00:00_utc"
+    
+    logic:
+      scoring_weights:
+        roas_7d: 0.6
+        cpp_7d: 0.4
+      
+      thresholds:
+        top_performer: { increase_budget: 0.15 }
+        mid_performer: { maintain: true }
+        low_performer: 
+          decrease_budget: 0.30
+          pause_if_roas_below: 1.0
+      
+      max_single_adjustment: 0.30
+
+  - id: creative_rotation_v1
+    name: "Creative fatigue detection & rotation"
+    tier: CORE
+    monitor_interval: 3600  # hourly
+    
+    fatigue_detection:
+      - metric: frequency
+        threshold: 2.5
+      - metric: ctr_7d
+        drop_threshold: -0.20
+      - metric: spend_since_launch
+        min: 200
+    
+    rotation_logic:
+      when_fatigue_detected:
+        action: "reduce_budget_50_percent"
+        launch_new_creative: true
+        
+      winner_selection:
+        criteria: "roas > 1.5 AND spend > $100"
+        action: "promote_to_primary"
+        create_variants: 2
+
+  - id: weekend_boost_v0
+    name: "Weekend budget boost"
+    tier: EXPERIMENTAL  # 实验期策略
+    trigger: "friday_00:00_utc"
+    
+    config:
+      budget_increase: 0.20
+      days_active: [friday, saturday, sunday]
+    
+    test_budget_percent: 10  # 仅 10% 预算测试
+    auto_promote_threshold: 
+      confidence: 6
+      successful_weeks: 3
+
+retrospective_config:
+  schedule: "0 8 * * *"  # daily 8am UTC
+  lookback_days: 7
+  min_samples: 30
+  
+  evaluation_criteria:
+    - metric: roas_prediction_error
+      threshold: 0.15  # 15% 误差可接受
+    - metric: strategy_adherence
+      threshold: 0.80  # 80% 遵从率

@@ -1,0 +1,18 @@
+{
+  "meta_ads": {
+    "access_token": "YOUR_PAGE_ACCESS_TOKEN",
+    "app_id": "YOUR_APP_ID",
+    "app_secret": "YOUR_APP_SECRET",
+    "account_id": "YOUR_AD_ACCOUNT_ID_WITHOUT_ACT_PREFIX",
+    "api_version": "v18.0"
+  },
+  "storage": {
+    "base_path": "/Users/leo/clawd/ad-agent/tenants",
+    "idempotency_file": "/tmp/meta_ads_idempotency.json",
+    "approval_dir": "/tmp/meta_ads_approvals"
+  },
+  "strategies": {
+    "default_yaml": "/Users/leo/clawd/ad-agent/skills/meta-ads/strategies/meta_ads_strategy.yaml",
+    "retrospective_schedule": "0 8 * * *"
+  }
+}

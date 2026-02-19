@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "brief_spec.schema.json",
+  "title": "Ad Campaign Brief Specification",
+  "description": "Structured brief for creating new advertising campaigns",
+  "type": "object",
+  "required": ["product", "targeting", "goals"],
+  "properties": {
+    "brief_id": {
+      "type": "string",
+      "description": "Unique identifier for this brief"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant/organization identifier"
+    },
+    "product": {
+      "type": "object",
+      "required": ["name", "category", "selling_points"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Product name"
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category (e.g., 'electronics', 'fashion', 'home')"
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief product description"
+        },
+        "selling_points": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Key selling points (3-5 items)"
+        },
+        "price_usd": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Product price in USD"
+        },
+        "images": {
+          "type": "array",
+          "items": { "type": "string", "format": "uri" },
+          "description": "Product image URLs"
+        }
+      }
+    },
+    "targeting": {
+      "type": "object",
+      "required": ["countries"],
+      "properties": {
+        "countries": {
+          "type": "array",
+          "items": { 
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "description": "ISO 3166-1 alpha-2 country codes"
+        },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Target languages"
+        },
+        "age_range": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "integer", "minimum": 13, "maximum": 65 },
+            "max": { "type": "integer", "minimum": 13, "maximum": 65 }
+          }
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["all", "male", "female"]
+        },
+        "interests": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Interest targeting categories"
+        },
+        "lookalike_audiences": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Custom audience IDs for lookalike"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Audiences to exclude"
+        }
+      }
+    },
+    "goals": {
+      "type": "object",
+      "required": ["objective", "target_cpa"],
+      "properties": {
+        "objective": {
+          "type": "string",
+          "enum": ["AWARENESS", "TRAFFIC", "ENGAGEMENT", "LEADS", "SALES", "APP_PROMOTION"],
+          "description": "Campaign objective"
+        },
+        "target_cpa": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Target cost per acquisition/action in USD"
+        },
+        "target_roas": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Target return on ad spend"
+        },
+        "min_roas": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum acceptable ROAS (stop-loss)"
+        },
+        "daily_budget_usd": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Daily budget in USD"
+        },
+        "total_budget_usd": {
+          "type": "number",
+          "minimum": 1,
+          "description": "Total campaign budget in USD"
+        },
+        "duration_days": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Expected campaign duration"
+        }
+      }
+    },
+    "creative": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "string",
+          "description": "Brand voice/tone (e.g., 'professional', 'playful', 'luxury')"
+        },
+        "messaging_angles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Key messaging angles to test"
+        },
+        "visual_style": {
+          "type": "string",
+          "description": "Preferred visual style"
+        },
+        "forbidden_words": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Words/phrases to avoid"
+        }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "properties": {
+        "special_ad_categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["HOUSING", "EMPLOYMENT", "CREDIT"]
+          },
+          "description": "Meta special ad categories if applicable"
+        },
+        "restrictions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Additional compliance restrictions"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "brand_name": { "type": "string" },
+        "competitor_references": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

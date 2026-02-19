@@ -1,0 +1,359 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openclaw.ai/schemas/meta-ads/change_plan.json",
+  "title": "Meta Ads Change Plan",
+  "description": "A structured plan for changes to Meta advertising entities. Must be generated before any write operation and requires approval for spend-affecting changes.",
+  "type": "object",
+  "required": ["plan_id", "summary", "why", "risk", "budget_impact", "changes", "approval_required", "idempotency_key", "plan_hash"],
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "description": "Unique identifier for this change plan",
+      "pattern": "^plan_[a-zA-Z0-9_-]+$"
+    },
+    "brief_id": {
+      "type": "string",
+      "description": "Reference to the brief that originated this change"
+    },
+    "tenant_id": {
+      "type": "string",
+      "description": "Tenant/organization identifier"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Human-readable summary of the planned changes",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "why": {
+      "type": "string",
+      "description": "Rationale and justification for the changes",
+      "minLength": 10
+    },
+    "risk": {
+      "type": "string",
+      "description": "Risk assessment and rollback plan"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical", "emergency"],
+      "default": "medium",
+      "description": "Execution priority"
+    },
+    "strategy_id": {
+      "type": "string",
+      "description": "ID of the strategy that triggered this change"
+    },
+    "budget_impact": {
+      "type": "object",
+      "description": "Structured budget impact quantification (REQUIRED)",
+      "required": ["estimated_spend_range", "total_exposure_usd", "affected_entities", "worst_case", "rollback_cost"],
+      "properties": {
+        "estimated_spend_range": {
+          "type": "object",
+          "required": ["min_daily_usd", "max_daily_usd", "duration_days"],
+          "properties": {
+            "min_daily_usd": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Minimum expected daily spend"
+            },
+            "max_daily_usd": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Maximum expected daily spend"
+            },
+            "duration_days": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Evaluation period in days"
+            }
+          }
+        },
+        "total_exposure_usd": {
+          "type": "array",
+          "description": "Range of total financial exposure [min, max]",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "affected_entities": {
+          "type": "object",
+          "description": "Count of entities affected by this change",
+          "properties": {
+            "campaigns": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "adsets": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "ads": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "creatives": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        },
+        "budget_change_breakdown": {
+          "type": "array",
+          "description": "Detailed breakdown of budget changes per entity",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_type": {
+                "type": "string",
+                "enum": ["campaign", "adset"]
+              },
+              "entity_id": {
+                "type": "string"
+              },
+              "entity_name": {
+                "type": "string"
+              },
+              "old_budget": {
+                "type": "number"
+              },
+              "new_budget": {
+                "type": "number"
+              },
+              "change_usd": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "worst_case": {
+          "type": "string",
+          "description": "Description of worst-case financial scenario"
+        },
+        "rollback_cost": {
+          "type": "string",
+          "description": "Cost and effort required to rollback"
+        },
+        "breach_threshold": {
+          "type": "boolean",
+          "description": "Whether this change would breach any budget thresholds",
+          "default": false
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "List of individual changes to be applied",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["entity_type", "action"],
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": ["campaign", "adset", "ad", "creative", "account"],
+            "description": "Type of entity being modified"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["create", "update", "pause", "enable", "delete", "duplicate"],
+            "description": "Action to perform"
+          },
+          "entity_id": {
+            "type": "string",
+            "description": "Existing entity ID (for update/pause/enable/delete)"
+          },
+          "entity_name": {
+            "type": "string",
+            "description": "Human-readable entity name"
+          },
+          "before": {
+            "type": "object",
+            "description": "Current state of the entity (for diff display)"
+          },
+          "after": {
+            "type": "object",
+            "description": "Target state of the entity (for diff display)"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Actual payload to send to Meta API"
+          },
+          "depends_on": {
+            "type": "array",
+            "description": "IDs of changes that must complete before this one",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validation_rules": {
+            "type": "array",
+            "description": "Additional validation rules for this change",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["budget_cap", "roas_floor", "spend_velocity", "frequency_cap"]
+                },
+                "threshold": {
+                  "type": "number"
+                },
+                "action_on_breach": {
+                  "type": "string",
+                  "enum": ["alert", "pause", "require_approval"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "approval_required": {
+      "type": "boolean",
+      "description": "Whether human approval is required before execution"
+    },
+    "auto_approve_conditions": {
+      "type": "object",
+      "description": "Conditions under which auto-approval is allowed",
+      "properties": {
+        "max_daily_increase_usd": {
+          "type": "number",
+          "description": "Maximum daily budget increase for auto-approval"
+        },
+        "max_total_exposure_usd": {
+          "type": "number",
+          "description": "Maximum total exposure for auto-approval"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["pause", "enable", "update_creative", "update_targeting"]
+          }
+        },
+        "strategy_confidence_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Minimum strategy confidence for auto-approval"
+        }
+      }
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Unique key for idempotent execution",
+      "minLength": 16,
+      "maxLength": 64
+    },
+    "plan_hash": {
+      "type": "string",
+      "description": "SHA-256 hash of plan content for integrity verification",
+      "pattern": "^[a-f0-9]{32}$"
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this is a dry-run (preview only)"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "approved", "rejected", "executed", "failed", "cancelled"],
+      "default": "pending",
+      "description": "Current status of the change plan"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Agent or user that created this plan"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Approver identifier"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approved_reason": {
+      "type": "string",
+      "description": "Reason for approval/rejection"
+    },
+    "scheduled_for": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Scheduled execution time"
+    },
+    "executed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Plan expiration time"
+    },
+    "guardrails": {
+      "type": "object",
+      "description": "Guardrail configurations for this change",
+      "properties": {
+        "max_spend_per_day": {
+          "type": "number"
+        },
+        "min_roas": {
+          "type": "number"
+        },
+        "max_frequency": {
+          "type": "number"
+        },
+        "pause_on_no_conversions_hours": {
+          "type": "integer"
+        },
+        "learning_phase_min_conversions": {
+          "type": "integer"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Origin of this plan (e.g., 'daily_retrospective', 'anomaly_alert')"
+        },
+        "trigger_event": {
+          "type": "string",
+          "description": "Event that triggered this plan"
+        },
+        "parent_plan_id": {
+          "type": "string",
+          "description": "Parent plan if this is a follow-up"
+        },
+        "estimated_execution_time_seconds": {
+          "type": "integer",
+          "description": "Estimated time to complete all changes"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
